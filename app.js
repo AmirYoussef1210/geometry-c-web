@@ -1,7 +1,7 @@
-import { Command, importKey, KeyBox, parsePairingCode } from './keybox.js';
-import { forgetKey, loadKey, saveKey } from './keystore.js';
-import { ElmSession, explain, hasBatteryData, NO_READING, ObdAdapter } from './obd.js';
-import { sleep } from './util.js';
+import { Command, importKey, KeyBox, parsePairingCode } from './keybox.js?v=2';
+import { forgetKey, loadKey, saveKey } from './keystore.js?v=2';
+import { ElmSession, explain, hasBatteryData, NO_READING, ObdAdapter } from './obd.js?v=2';
+import { sleep } from './util.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const bluetooth = navigator.bluetooth;
@@ -81,10 +81,14 @@ function update(changes) {
 
 /** Opens the browser's Bluetooth list. Null when closed without a choice. */
 async function choose(kind) {
+  log(`list opened: ${kind.name}`);
   update({ choosing: true });
   try {
-    return { device: await kind.choose(bluetooth) };
+    const device = await kind.choose(bluetooth, log);
+    log('device chosen');
+    return { device };
   } catch (e) {
+    log(`nothing chosen: ${e.name}: ${e.message}`);
     return { problem: e.name === 'NotFoundError' || /cancel/i.test(e.message) ? 'Nothing was chosen.' : e.message };
   } finally {
     update({ choosing: false });
@@ -95,7 +99,7 @@ async function choose(kind) {
 
 const logLines = [];
 function log(line) {
-  logLines.push(line);
+  logLines.push(`${new Date().toTimeString().slice(0, 8)} ${line}`);
   if (logLines.length > 300) logLines.shift();
 }
 
@@ -164,11 +168,15 @@ document.addEventListener('visibilitychange', () => (document.hidden ? stopReadi
 // --------------------------------------------------------------------- key
 
 $('connectBox').onclick = async () => {
+  update({ keyNote: { text: 'Waiting for you to pick a device in the list…', tone: '' } });
   const { device, problem } = await choose(KeyBox);
   if (problem) return update({ keyNote: { text: problem, tone: 'bad' } });
-  update({ keyNote: { text: 'Connecting to the key box…', tone: '' } });
+  const started = Date.now();
+  device.onStep = (step) => update({ keyNote: { text: `${step}…`, tone: '' } });
   try {
     await device.connect();
+    device.onStep = () => {};
+    log(`box ready after ${Date.now() - started} ms`);
     update({ box: device, keyNote: { text: 'Key box connected.', tone: 'good' } });
   } catch (e) {
     update({ keyNote: { text: e.message, tone: 'bad' } });
@@ -258,13 +266,13 @@ $('demo').onchange = (e) => {
 };
 
 $('copyLog').onclick = async () => {
-  const text = logLines.join('\n') || 'No adapter traffic yet.';
+  const text = logLines.join('\n') || 'Nothing has happened yet.';
   $('log').value = text;
   $('log').hidden = false; // still selectable by hand if copying is not allowed
   try {
     await navigator.clipboard.writeText(text);
     $('copyLog').textContent = 'Copied';
-    setTimeout(() => { $('copyLog').textContent = 'Copy adapter log'; }, 2000);
+    setTimeout(() => { $('copyLog').textContent = 'Copy log'; }, 2000);
   } catch { $('log').select(); }
 };
 

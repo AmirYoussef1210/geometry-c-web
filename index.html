@@ -8,9 +8,9 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#10151b">
   <title>Geometry C</title>
-  <link rel="icon" href="icon.svg">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js"></script>
+  <link rel="icon" href="icon.svg?v=2">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="module" src="app.js?v=2"></script>
 </head>
 <body>
   <noscript>This page needs JavaScript.</noscript>
@@ -75,16 +75,17 @@
     </section>
 
     <section>
-      <h2>Adapter log</h2>
-      <p>If battery data doesn't appear, this shows what the car answered.</p>
-      <button id="copyLog">Copy adapter log</button>
-      <textarea id="log" rows="8" readonly aria-label="Adapter log" hidden></textarea>
+      <h2>Bluetooth log</h2>
+      <p>If something doesn't connect, this shows how far it got. It never contains your pairing code.</p>
+      <button id="copyLog">Copy log</button>
+      <textarea id="log" rows="8" readonly aria-label="Bluetooth log" hidden></textarea>
     </section>
 
     <section>
       <h2>Demo</h2>
       <label class="switch"><span>Show made-up data, send nothing</span><input type="checkbox" id="demo"></label>
     </section>
+    <p class="help">Version <span id="version">2</span></p>
   </main>
 </body>
 </html>

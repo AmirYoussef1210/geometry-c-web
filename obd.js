@@ -2,7 +2,7 @@
 //
 // Read-only by design: the only request sent to the car is UDS service 0x22
 // (read a value). Nothing here can write settings, clear faults or move anything.
-import { bytesOf, withTimeout, writeWithResponse } from './util.js';
+import { bytesOf, sleep, withTimeout, writeWithResponse } from './util.js?v=2';
 
 // ------------------------------------------------------------------ answers
 
@@ -139,6 +139,7 @@ export class ObdAdapter {
 
   async #open() {
     const server = await this.device.gatt.connect();
+    await sleep(300); // iPhones need a moment before services can be looked up
     let service;
     for (const id of SERIAL_SERVICES) {
       try { service = await server.getPrimaryService(id); break; } catch { /* try the next one */ }
