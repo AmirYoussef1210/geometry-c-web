@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- The page may load only its own files and may not send data anywhere. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#10151b">
+  <title>Geometry C</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <noscript>This page needs JavaScript.</noscript>
+
+  <main id="home" hidden>
+    <header>
+      <h1>Geometry C</h1>
+      <span class="tag" id="demoTag">Demo data</span>
+      <button class="link" id="openSetup">Setup</button>
+    </header>
+
+    <p class="notice" id="noBluetooth">
+      This browser can't use Bluetooth. On an iPhone, open this page in the
+      <a href="https://apps.apple.com/app/id1492822055">Bluefy</a> app.
+    </p>
+
+    <section aria-label="Battery">
+      <p class="charge" id="charge" role="img"><span id="chargeNumber">--</span><small>%</small></p>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <p class="status" id="obdStatus" role="status"></p>
+      <button class="primary" id="connectObd">Connect OBD adapter</button>
+      <dl>
+        <div><dt>Battery temperature</dt><dd id="temperature"></dd></div>
+        <div><dt>Weakest / strongest module</dt><dd id="modules"></dd></div>
+        <div><dt>Cells in series</dt><dd id="cells"></dd></div>
+        <div><dt>12 V battery</dt><dd id="aux"></dd></div>
+      </dl>
+    </section>
+
+    <section aria-label="Key">
+      <div class="keys" id="keys">
+        <button data-command="Lock" class="big lock">Lock</button>
+        <button data-command="Unlock" data-confirm class="big unlock">Unlock</button>
+        <button data-command="Trunk" data-confirm>Trunk</button>
+        <button data-command="HoldLock" data-confirm>Long lock press</button>
+      </div>
+      <button class="primary" id="connectBox">Connect key box</button>
+      <p class="status" id="keyStatus" role="status"></p>
+    </section>
+  </main>
+
+  <main id="setup" hidden>
+    <header>
+      <h1>Setup</h1>
+      <button class="link" id="closeSetup">Done</button>
+    </header>
+
+    <section>
+      <h2>Key box</h2>
+      <div id="paired">
+        <p>Paired. The code is stored in this browser.</p>
+        <button id="forget">Forget key box</button>
+      </div>
+      <form id="pairForm" novalidate>
+        <p>Connect the box to a computer, type “pair” in its console, and enter the code it shows.
+          Keep a copy in your password manager: iPhones sometimes clear website data.</p>
+        <label for="code">Pairing code</label>
+        <textarea id="code" rows="2" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="codeHelp"></textarea>
+        <p class="help" id="codeHelp" role="status"></p>
+        <button class="primary">Pair</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Adapter log</h2>
+      <p>If battery data doesn't appear, this shows what the car answered.</p>
+      <button id="copyLog">Copy adapter log</button>
+      <textarea id="log" rows="8" readonly aria-label="Adapter log" hidden></textarea>
+    </section>
+
+    <section>
+      <h2>Demo</h2>
+      <label class="switch"><span>Show made-up data, send nothing</span><input type="checkbox" id="demo"></label>
+    </section>
+  </main>
+</body>
+</html>
