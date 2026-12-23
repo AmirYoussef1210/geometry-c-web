@@ -1,7 +1,7 @@
-import { Command, importKey, KeyBox, parsePairingCode } from './keybox.js?v=2';
-import { forgetKey, loadKey, saveKey } from './keystore.js?v=2';
-import { ElmSession, explain, hasBatteryData, NO_READING, ObdAdapter } from './obd.js?v=2';
-import { sleep } from './util.js?v=2';
+import { Command, importKey, KeyBox, parsePairingCode } from './keybox.js?v=3';
+import { forgetKey, loadKey, saveKey } from './keystore.js?v=3';
+import { ElmSession, explain, hasBatteryData, NO_READING, ObdAdapter } from './obd.js?v=3';
+import { describe, sleep } from './util.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const bluetooth = navigator.bluetooth;
@@ -88,8 +88,9 @@ async function choose(kind) {
     log('device chosen');
     return { device };
   } catch (e) {
-    log(`nothing chosen: ${e.name}: ${e.message}`);
-    return { problem: e.name === 'NotFoundError' || /cancel/i.test(e.message) ? 'Nothing was chosen.' : e.message };
+    const reason = describe(e);
+    log(`nothing chosen: ${reason}`);
+    return { problem: /NotFoundError|cancel/i.test(reason) ? 'Nothing was chosen.' : reason };
   } finally {
     update({ choosing: false });
   }
@@ -135,11 +136,11 @@ async function readForever(adapter, current) {
         await sleep(5000);
       }
     } catch (e) {
-      log(`! ${e.message}`);
+      log(`! ${describe(e)}`);
       if (!current()) return;
       adapter.disconnect();
       // Old numbers must not look current once the link is gone.
-      update({ reading: NO_READING, obd: { text: e.message, tone: 'bad' } });
+      update({ reading: NO_READING, obd: { text: describe(e), tone: 'bad' } });
     }
     await sleep(5000);
   }
@@ -279,5 +280,6 @@ $('copyLog').onclick = async () => {
 // ------------------------------------------------------------------- start
 
 try { state.key = await loadKey(); } catch { /* storage blocked: Setup explains when pairing */ }
+log(navigator.userAgent.replace(/^Mozilla\/5\.0 /, ''));
 render();
 startReading();

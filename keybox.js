@@ -1,6 +1,6 @@
 // The phone's side of the key box protocol. The format is described in
 // firmware/lib/keybox_core/protocol.h.
-import { bytesOf, sleep, withTimeout, writeWithResponse } from './util.js?v=2';
+import { bytesOf, connectGatt, describe, sleep, withTimeout, writeWithResponse } from './util.js?v=3';
 
 export const SERVICE = '7b1e0001-6c3f-4d0a-9a52-67656f6d6331';
 const CHALLENGE = '7b1e0002-6c3f-4d0a-9a52-67656f6d6331';
@@ -80,8 +80,8 @@ export class KeyBox {
       this.log(`box: ${name}, ok after ${Date.now() - start} ms`);
       return value;
     } catch (e) {
-      this.log(`box: ${name}, FAILED after ${Date.now() - start} ms: ${e.name}: ${e.message}`);
-      throw e;
+      this.log(`box: ${name}, FAILED after ${Date.now() - start} ms: ${describe(e)}`);
+      throw e instanceof Error ? e : new Error(describe(e));
     }
   }
 
@@ -90,7 +90,7 @@ export class KeyBox {
     if (this.device.gatt.connected && this.chars) return;
     this.chars = null;
     try {
-      const server = await this.#step('Connecting', 12_000, () => this.device.gatt.connect());
+      const server = await this.#step('Connecting', 20_000, () => connectGatt(this.device, this.log));
       await sleep(300); // iPhones need a moment before the box's services can be looked up
       const service = await this.#step('Finding the key box service', 12_000, () => server.getPrimaryService(SERVICE));
       const chars = {};

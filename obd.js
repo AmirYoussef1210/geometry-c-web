@@ -2,7 +2,7 @@
 //
 // Read-only by design: the only request sent to the car is UDS service 0x22
 // (read a value). Nothing here can write settings, clear faults or move anything.
-import { bytesOf, sleep, withTimeout, writeWithResponse } from './util.js?v=2';
+import { bytesOf, connectGatt, sleep, withTimeout, writeWithResponse } from './util.js?v=3';
 
 // ------------------------------------------------------------------ answers
 
@@ -120,17 +120,20 @@ const SERIAL_SERVICES = [
 ];
 
 export class ObdAdapter {
-  constructor(device) { this.device = device; }
+  constructor(device, log = () => {}) {
+    this.device = device;
+    this.log = log;
+  }
 
-  static async choose(bluetooth) {
+  static async choose(bluetooth, log) {
     // Many adapters don't announce a service, so show every device by name.
-    return new ObdAdapter(await bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERIAL_SERVICES }));
+    return new ObdAdapter(await bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERIAL_SERVICES }), log);
   }
 
   /** Returns the `send` function for an ElmSession. */
   async connect() {
     try {
-      return await withTimeout(this.#open(), 12_000, 'Could not connect to the adapter. Is it plugged in and nearby?');
+      return await withTimeout(this.#open(), 20_000, 'Could not connect to the adapter. Is it plugged in and nearby?');
     } catch (e) {
       this.disconnect();
       throw e;
@@ -138,7 +141,7 @@ export class ObdAdapter {
   }
 
   async #open() {
-    const server = await this.device.gatt.connect();
+    const server = await connectGatt(this.device, this.log);
     await sleep(300); // iPhones need a moment before services can be looked up
     let service;
     for (const id of SERIAL_SERVICES) {
