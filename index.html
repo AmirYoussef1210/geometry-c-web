@@ -8,9 +8,9 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#10151b">
   <title>Geometry C</title>
-  <link rel="icon" href="icon.svg?v=3">
-  <link rel="stylesheet" href="style.css?v=3">
-  <script type="module" src="app.js?v=3"></script>
+  <link rel="icon" href="icon.svg?v=4">
+  <link rel="stylesheet" href="style.css?v=4">
+  <script type="module" src="app.js?v=4"></script>
 </head>
 <body>
   <noscript>This page needs JavaScript.</noscript>
@@ -32,6 +32,7 @@
       <div class="bar" id="bar" aria-hidden="true"></div>
       <p class="status" id="obdStatus" role="status"></p>
       <button class="primary" id="connectObd">Connect OBD adapter</button>
+      <button class="link" id="connectObdAll">Adapter not in the list? Show all devices</button>
       <dl>
         <div><dt>Battery temperature</dt><dd id="temperature"></dd></div>
         <div><dt>Weakest / strongest module</dt><dd id="modules"></dd></div>
@@ -85,7 +86,7 @@
       <h2>Demo</h2>
       <label class="switch"><span>Show made-up data, send nothing</span><input type="checkbox" id="demo"></label>
     </section>
-    <p class="help">Version <span id="version">3</span></p>
+    <p class="help">Version <span id="version">4</span></p>
   </main>
 </body>
 </html>

@@ -44,6 +44,7 @@ button.link { margin-left: auto; margin-right: -14px; background: none; color: v
 .status { font-size: 15px; color: var(--soft); min-height: 1.45em; }
 .status.good { color: var(--mint); } .status.warn { color: var(--amber); } .status.bad { color: var(--coral); }
 #connectObd { margin-top: 12px; }
+#connectObdAll { width: 100%; margin: 4px 0 0; font-weight: 500; font-size: 15px; }
 dl { margin-top: 14px; }
 dl div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; }
 dt { color: var(--soft); }

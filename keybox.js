@@ -1,6 +1,6 @@
 // The phone's side of the key box protocol. The format is described in
 // firmware/lib/keybox_core/protocol.h.
-import { bytesOf, connectGatt, describe, sleep, withTimeout, writeWithResponse } from './util.js?v=3';
+import { bytesOf, connectGatt, describe, sleep, withTimeout, writeWithResponse } from './util.js?v=4';
 
 export const SERVICE = '7b1e0001-6c3f-4d0a-9a52-67656f6d6331';
 const CHALLENGE = '7b1e0002-6c3f-4d0a-9a52-67656f6d6331';

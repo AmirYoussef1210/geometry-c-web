@@ -1,7 +1,7 @@
-import { Command, importKey, KeyBox, parsePairingCode } from './keybox.js?v=3';
-import { forgetKey, loadKey, saveKey } from './keystore.js?v=3';
-import { ElmSession, explain, hasBatteryData, NO_READING, ObdAdapter } from './obd.js?v=3';
-import { describe, sleep } from './util.js?v=3';
+import { Command, importKey, KeyBox, parsePairingCode } from './keybox.js?v=4';
+import { forgetKey, loadKey, saveKey } from './keystore.js?v=4';
+import { ElmSession, explain, hasBatteryData, NO_READING, ObdAdapter } from './obd.js?v=4';
+import { describe, sleep } from './util.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const bluetooth = navigator.bluetooth;
@@ -17,6 +17,7 @@ const state = {
   key: null,
   box: null,
   choosing: false,
+  offerAll: false, // after a try with the short device list
   pressing: null,
   confirming: null, // the button waiting for its second tap
   keyNote: { text: '', tone: '' },
@@ -54,7 +55,8 @@ function render() {
   $('aux').textContent = r.auxVolts === null ? '--' : `${r.auxVolts.toFixed(1)} V`;
   note($('obdStatus'), s.obd);
   $('connectObd').hidden = s.demo || Boolean(s.adapter) || !bluetooth;
-  $('connectObd').disabled = $('connectBox').disabled = s.choosing;
+  $('connectObdAll').hidden = $('connectObd').hidden || !s.offerAll;
+  $('connectObd').disabled = $('connectObdAll').disabled = $('connectBox').disabled = s.choosing;
 
   const ready = (s.demo || Boolean(s.key && s.box)) && !s.pressing;
   for (const b of keyButtons) {
@@ -80,11 +82,11 @@ function update(changes) {
 }
 
 /** Opens the browser's Bluetooth list. Null when closed without a choice. */
-async function choose(kind) {
-  log(`list opened: ${kind.name}`);
+async function choose(kind, showAll = false) {
+  log(`list opened: ${kind.name}${showAll ? ', all devices' : ''}`);
   update({ choosing: true });
   try {
-    const device = await kind.choose(bluetooth, log);
+    const device = await kind.choose(bluetooth, log, showAll);
     log('device chosen');
     return { device };
   } catch (e) {
@@ -156,12 +158,15 @@ async function demoReadings(current) {
   }
 }
 
-$('connectObd').onclick = async () => {
-  const { device, problem } = await choose(ObdAdapter);
+async function connectObd(showAll) {
+  update({ offerAll: true, obd: { text: 'Waiting for you to pick the adapter in the list…', tone: '' } });
+  const { device, problem } = await choose(ObdAdapter, showAll);
   if (problem) return update({ obd: { text: problem, tone: 'bad' } });
   state.adapter = device;
   startReading();
-};
+}
+$('connectObd').onclick = () => connectObd(false);
+$('connectObdAll').onclick = () => connectObd(true);
 
 // Let go of the adapter in the background, so the page never keeps the car awake.
 document.addEventListener('visibilitychange', () => (document.hidden ? stopReading() : startReading()));

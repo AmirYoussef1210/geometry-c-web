@@ -2,7 +2,7 @@
 //
 // Read-only by design: the only request sent to the car is UDS service 0x22
 // (read a value). Nothing here can write settings, clear faults or move anything.
-import { bytesOf, connectGatt, sleep, withTimeout, writeWithResponse } from './util.js?v=3';
+import { bytesOf, connectGatt, sleep, withTimeout, writeWithResponse } from './util.js?v=4';
 
 // ------------------------------------------------------------------ answers
 
@@ -119,15 +119,20 @@ const SERIAL_SERVICES = [
   '49535343-fe7d-4ae5-8fa9-9fafd205e455',
 ];
 
+const ADAPTER_NAMES = ['OBD', 'vLinker', 'VEEPEAK', 'Veepeak', 'IOS-Vlink', 'Vgate', 'V-LINK', 'LELink', 'ELM'];
+
 export class ObdAdapter {
   constructor(device, log = () => {}) {
     this.device = device;
     this.log = log;
   }
 
-  static async choose(bluetooth, log) {
-    // Many adapters don't announce a service, so show every device by name.
-    return new ObdAdapter(await bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: SERIAL_SERVICES }), log);
+  /** Lists only likely adapters; `showAll` is for one that announces neither a known service nor name. */
+  static async choose(bluetooth, log, showAll = false) {
+    const which = showAll ? { acceptAllDevices: true } : {
+      filters: [...SERIAL_SERVICES.map((id) => ({ services: [id] })), ...ADAPTER_NAMES.map((namePrefix) => ({ namePrefix }))],
+    };
+    return new ObdAdapter(await bluetooth.requestDevice({ ...which, optionalServices: SERIAL_SERVICES }), log);
   }
 
   /** Returns the `send` function for an ElmSession. */
